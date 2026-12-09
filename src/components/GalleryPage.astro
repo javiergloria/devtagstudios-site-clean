@@ -7,6 +7,7 @@ import { shuffle } from '../utils/shuffle';
 import { dict, meta } from '../i18n/ui';
 import dates from '../data/photo-dates.json';
 import config from '../data/site-config.json';
+import countryData from '../data/photo-countries.json';
 import type { Lang } from '../i18n/ui';
 
 interface Props {
@@ -38,6 +39,9 @@ const cfg = config.galleries[pageKey];
 // Sorting by date needs dates from scripts/photo_dates.py (photos without a date sort last).
 const sortable = cfg.showSort;
 const photoDates = Object.fromEntries(photos.map((p) => [p, (dates as Record<string, [string | null, string]>)[p] ?? [null, null]]));
+// Country filter (flags): shown when photos in this folder are listed in src/data/photo-countries.json.
+const countries = Object.fromEntries(photos.filter((p) => (countryData as Record<string, string>)[p]).map((p) => [p, (countryData as Record<string, string>)[p]]));
+const hasCountries = Object.keys(countries).length > 0;
 ---
 
 <BaseLayout lang={lang} pageKey={pageKey} adult={pageKey === 'boudoir-portraits'} title={text.title} description={text.description}>
@@ -46,6 +50,6 @@ const photoDates = Object.fromEntries(photos.map((p) => [p, (dates as Record<str
 			<h1>{text.h1}</h1>
 			<p>{text.intro}</p>
 		</section>
-		<Lightbox photos={photos} subjects={text.subjects} details={text.details} labels={dict[lang].lightbox} sep={meta[lang].sep} dates={sortable ? photoDates : undefined} sortLabels={sortable ? dict[lang].sort : undefined} mediaLabels={dict[lang].media} mediaToggle={cfg.mediaToggle as 'auto' | 'on' | 'off'} minVideos={config.videoToggleMinVideos} columns={cfg.columns} />
+		<Lightbox photos={photos} subjects={text.subjects} details={text.details} labels={dict[lang].lightbox} sep={meta[lang].sep} dates={sortable ? photoDates : undefined} sortLabels={sortable ? dict[lang].sort : undefined} mediaLabels={dict[lang].media} mediaToggle={cfg.mediaToggle as 'auto' | 'on' | 'off'} minVideos={config.videoToggleMinVideos} columns={cfg.columns} countries={hasCountries ? countries : undefined} countryLabels={hasCountries ? dict[lang].country : undefined} />
 	</main>
 </BaseLayout>

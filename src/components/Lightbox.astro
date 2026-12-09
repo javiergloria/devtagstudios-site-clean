@@ -6,11 +6,14 @@ interface Props {
 	labels?: { close: string; prev: string; next: string };
 	sep?: string;
 	dates?: Record<string, [string | null, string | null]>;
+	countries?: Record<string, string>;
+	countryLabels?: { label: string; all: string; names: Record<string, string> };
 	sortLabels?: { label: string; shuffle: string; takenNew: string; takenOld: string; addedNew: string; addedOld: string };
 }
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { flags } from '../data/flags';
 
 const {
 	photos,
@@ -24,7 +27,14 @@ const {
 	mediaToggle = 'auto',
 	minVideos = 8,
 	columns = 0,
+	countries,
+	countryLabels,
 } = Astro.props;
+// Flags shown in the country filter: only countries that have photos, most photos first.
+const countryCounts: Record<string, number> = {};
+for (const c of Object.values(countries ?? {})) countryCounts[c] = (countryCounts[c] ?? 0) + 1;
+const countryCodes = Object.keys(countryCounts).filter((c) => flags[c]).sort((a, b) => countryCounts[b] - countryCounts[a]);
+const showCountryFilter = !!countryLabels && countryCodes.length > 0;
 const thumbFor = (src: string) => {
 	const dir = path.posix.dirname(src);
 	const name = path.posix.basename(src).replace(/\.[^.]+$/, '');
@@ -47,8 +57,18 @@ const altFor = (i: number) =>
 	`${subjects[i % subjects.length]}${sep}${details[(i * 7 + 3) % details.length]}`;
 ---
 
-{(sortLabels || showMediaToggle) && (
+{(sortLabels || showMediaToggle || showCountryFilter) && (
 	<div class="sort-bar">
+		{showCountryFilter && countryLabels && (
+			<div class="country-filter" role="group" aria-label={countryLabels.label}>
+				<button type="button" class="country-all active" data-country="" aria-pressed="true">{countryLabels.all}</button>
+				{countryCodes.map((c) => (
+					<button type="button" class="country-flag" data-country={c} aria-pressed="false" title={countryLabels.names[c] ?? c} aria-label={countryLabels.names[c] ?? c}>
+						<svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true" focusable="false" set:html={flags[c]} />
+					</button>
+				))}
+			</div>
+		)}
 		{showMediaToggle && mediaLabels && (
 			<button type="button" id="media-toggle" class="media-toggle" data-videos={mediaLabels.videos} data-photos={mediaLabels.photos}>{mediaLabels.videos}</button>
 		)}
@@ -80,6 +100,7 @@ const altFor = (i: number) =>
 				data-full={src}
 				data-taken={dates?.[src]?.[0] ?? ''}
 				data-added={dates?.[src]?.[1] ?? ''}
+				data-country={countries?.[src] ?? ''}
 				data-video="1"
 				data-poster={posterFor(src)}
 			/>
@@ -96,6 +117,7 @@ const altFor = (i: number) =>
 			data-full={src}
 			data-taken={dates?.[src]?.[0] ?? ''}
 			data-added={dates?.[src]?.[1] ?? ''}
+			data-country={countries?.[src] ?? ''}
 		/>
 	))}
 </div>
@@ -143,12 +165,55 @@ const altFor = (i: number) =>
 
 	.sort-bar {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		justify-content: flex-end;
 		gap: 0.5rem;
 		padding-top: 1rem;
 		font-size: 0.9rem;
 		color: var(--brand-color, #555);
+	}
+	.country-filter {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin-right: auto;
+	}
+	.country-all {
+		font: inherit;
+		font-weight: 600;
+		color: inherit;
+		background: transparent;
+		border: none;
+		padding: 0.25rem 0.4rem;
+		cursor: pointer;
+		text-underline-offset: 0.25em;
+	}
+	.country-all.active {
+		text-decoration: underline;
+	}
+	.country-flag {
+		padding: 2px;
+		line-height: 0;
+		background: transparent;
+		border: 2px solid transparent;
+		border-radius: 4px;
+		cursor: pointer;
+		opacity: 0.7;
+		transition: opacity 0.15s ease;
+	}
+	.country-flag:hover {
+		opacity: 1;
+	}
+	.country-flag.active {
+		opacity: 1;
+		border-color: var(--brand-color, currentColor);
+	}
+	.country-flag svg {
+		display: block;
+		border-radius: 2px;
+		box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
 	}
 	.media-toggle {
 		margin-right: auto;
@@ -515,11 +580,13 @@ const altFor = (i: number) =>
 		// Photos/Videos switch (only rendered when the gallery has enough videos). Without it, everything shows together.
 		const mediaBtn = document.getElementById('media-toggle') as HTMLButtonElement | null;
 		let view: 'photos' | 'videos' | 'all' = mediaBtn ? 'photos' : 'all';
+		let country = ''; // country filter (flags); '' = all
 		function applyView() {
 			allThumbs.forEach((t) => {
 				const wrap = t.parentElement!.classList.contains('thumb-wrap') ? t.parentElement! : t;
 				const isVid = !!t.dataset.video;
-				(wrap as HTMLElement).hidden = view === 'photos' ? isVid : view === 'videos' ? !isVid : false;
+				const mediaHidden = view === 'photos' ? isVid : view === 'videos' ? !isVid : false;
+				(wrap as HTMLElement).hidden = mediaHidden || (country !== '' && t.dataset.country !== country);
 			});
 			thumbs = allThumbs.filter((t) => !(t.parentElement!.classList.contains('thumb-wrap') ? t.parentElement! : t).hidden);
 		}
@@ -531,6 +598,20 @@ const altFor = (i: number) =>
 				applyView();
 			});
 		}
+		// Country flags: click a flag to show only that country, click it again (or "All") to clear.
+		const countryBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.country-filter button'));
+		countryBtns.forEach((b) => {
+			b.addEventListener('click', () => {
+				const c = b.dataset.country || '';
+				country = c !== '' && country === c ? '' : c;
+				countryBtns.forEach((x) => {
+					const on = (x.dataset.country || '') === country;
+					x.classList.toggle('active', on);
+					x.setAttribute('aria-pressed', String(on));
+				});
+				applyView();
+			});
+		});
 		applyView();
 
 		closeBtn.addEventListener('click', close);
