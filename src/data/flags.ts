@@ -14,4 +14,6 @@ export const flags: Record<string, string> = {
 	JP: '<rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#bc002d"/>',
 	KR: '<rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="5" fill="#0047a0"/><path d="M10 10a5 5 0 0 1 10 0a2.5 2.5 0 0 1-5 0a2.5 2.5 0 0 0-5 0z" fill="#cd2e3a"/><g fill="#000"><rect x="3" y="3" width="4" height="1"/><rect x="3" y="5" width="4" height="1"/><rect x="23" y="14" width="4" height="1"/><rect x="23" y="16" width="4" height="1"/></g>',
 	HK: '<rect width="30" height="20" fill="#de2910"/>' + hkPetals,
+	NL: stripesH(['#ae1c28', '#fff', '#21468b']),
+	AT: stripesH(['#c8102e', '#fff', '#c8102e']),
 };

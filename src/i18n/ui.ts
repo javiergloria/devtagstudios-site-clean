@@ -104,7 +104,7 @@ export const dict: Record<Lang, Dict> = {
 		lightbox: { close: 'Close', prev: 'Previous photo', next: 'Next photo' },
 		media: { videos: 'Videos', photos: 'Photos' },
 		sort: { label: 'Sort by', shuffle: 'Shuffle', takenNew: 'Date taken: newest', takenOld: 'Date taken: oldest', addedNew: 'Date added: newest', addedOld: 'Date added: oldest' },
-		country: { label: 'Filter by country', all: 'All', names: { DE: 'Germany', FR: 'France', BR: 'Brazil', EG: 'Egypt', MX: 'Mexico', US: 'United States', JP: 'Japan', KR: 'South Korea', HK: 'Hong Kong' } },
+		country: { label: 'Filter by country', all: 'All', names: { DE: 'Germany', FR: 'France', BR: 'Brazil', EG: 'Egypt', MX: 'Mexico', US: 'United States', JP: 'Japan', KR: 'South Korea', HK: 'Hong Kong', NL: 'Netherlands', AT: 'Austria' } },
 	},
 
 	es: {
@@ -164,7 +164,7 @@ export const dict: Record<Lang, Dict> = {
 		lightbox: { close: 'Cerrar', prev: 'Foto anterior', next: 'Foto siguiente' },
 		media: { videos: 'Videos', photos: 'Fotos' },
 		sort: { label: 'Ordenar por', shuffle: 'Aleatorio', takenNew: 'Fecha de la foto: más reciente', takenOld: 'Fecha de la foto: más antigua', addedNew: 'Fecha de subida: más reciente', addedOld: 'Fecha de subida: más antigua' },
-		country: { label: 'Filtrar por país', all: 'Todos', names: { DE: 'Alemania', FR: 'Francia', BR: 'Brasil', EG: 'Egipto', MX: 'México', US: 'Estados Unidos', JP: 'Japón', KR: 'Corea del Sur', HK: 'Hong Kong' } },
+		country: { label: 'Filtrar por país', all: 'Todos', names: { DE: 'Alemania', FR: 'Francia', BR: 'Brasil', EG: 'Egipto', MX: 'México', US: 'Estados Unidos', JP: 'Japón', KR: 'Corea del Sur', HK: 'Hong Kong', NL: 'Países Bajos', AT: 'Austria' } },
 	},
 
 	ja: {
@@ -224,6 +224,6 @@ export const dict: Record<Lang, Dict> = {
 		lightbox: { close: '閉じる', prev: '前の写真', next: '次の写真' },
 		media: { videos: '動画', photos: '写真' },
 		sort: { label: '並べ替え', shuffle: 'ランダム', takenNew: '撮影日：新しい順', takenOld: '撮影日：古い順', addedNew: '追加日：新しい順', addedOld: '追加日：古い順' },
-		country: { label: '国で絞り込む', all: 'すべて', names: { DE: 'ドイツ', FR: 'フランス', BR: 'ブラジル', EG: 'エジプト', MX: 'メキシコ', US: 'アメリカ', JP: '日本', KR: '韓国', HK: '香港' } },
+		country: { label: '国で絞り込む', all: 'すべて', names: { DE: 'ドイツ', FR: 'フランス', BR: 'ブラジル', EG: 'エジプト', MX: 'メキシコ', US: 'アメリカ', JP: '日本', KR: '韓国', HK: '香港', NL: 'オランダ', AT: 'オーストリア' } },
 	},
 };
